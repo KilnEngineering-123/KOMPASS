@@ -63,6 +63,10 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;margin:10px 0}dt{co
 .idbig{font:700 28px 'Barlow Semi Condensed';background:var(--bg);border:2px dashed var(--red);border-radius:8px;padding:10px;text-align:center;margin:12px 0;word-break:break-all}
 #toast{position:fixed;right:14px;bottom:14px;z-index:99;display:flex;flex-direction:column;gap:8px}
 #toast div{padding:10px 15px;border-radius:6px;color:#fff;background:#2e9e57}#toast .err{background:var(--red-d)}
+.wn{border-left:5px solid var(--red);background:var(--bg);padding:10px 12px;border-radius:6px;margin:10px 0}.wn.y{border-color:var(--yel)}.wn ul{margin:6px 0 0;padding-left:18px}
+.df{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.df div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap;font-size:14px}
+#chk .card{max-width:780px}#chk .btn{margin:2px 0}
+@media(max-width:820px){.df{grid-template-columns:1fr}}
 @media(max-width:820px){nav{margin-left:0;width:100%}nav button{flex:1;padding:8px 2px;font-size:13px}dl{grid-template-columns:1fr}}
 </style>
 </head>
@@ -82,7 +86,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;margin:10px 0}dt{co
   <div id="pr" class="sub"><div class="card filters" id="pf"></div><div class="grid kpis" id="pk"></div>
     <div class="grid charts"><div class="card"><h3>Masalah per Equipment</h3><div class="cb"><canvas id="c-eq"></canvas></div><div class="legend" id="lg"></div></div>
     <div class="card"><h3>Work Status</h3><div class="cb"><canvas id="c-pw"></canvas></div></div><div class="card"><h3>Deadline</h3><div class="cb"><canvas id="c-pd"></canvas></div></div></div>
-    <div class="card"><div class="tw"><table><thead><tr><th>Report ID</th><th>Kejadian</th><th>Pelapor</th><th>Equipment</th><th>Deskripsi</th><th>Status</th><th>Deadline</th><th>Sisa</th><th>Deadline Status</th><th></th></tr></thead><tbody id="pt"></tbody></table></div></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Report ID</th><th>Kejadian</th><th>Pelapor</th><th>Equipment</th><th>Deskripsi</th><th>Status</th><th>Deadline</th><th>Sisa</th><th>Deadline Status</th><th>Recurrence</th><th>Previous ID</th><th>Time Gap</th><th></th></tr></thead><tbody id="pt"></tbody></table></div></div></div>
   <div id="is" class="sub"><div class="card filters" id="if"></div><div class="grid kpis" id="ik"></div>
     <div class="grid charts"><div class="card"><h3>Approval</h3><div class="cb"><canvas id="c-ia"></canvas></div></div><div class="card"><h3>Work Status</h3><div class="cb"><canvas id="c-iw"></canvas></div></div><div class="card"><h3>Deadline</h3><div class="cb"><canvas id="c-id"></canvas></div></div></div>
     <div class="card"><div class="tw"><table><thead><tr><th>Suggestion ID</th><th>Submit</th><th>Pelapor</th><th>Equipment</th><th>Saran</th><th>Dampak</th><th>Work</th><th>Approval</th><th>Approval Description</th><th>Deadline</th><th>Deadline Status</th><th></th></tr></thead><tbody id="it"></tbody></table></div></div></div>
@@ -93,20 +97,21 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;margin:10px 0}dt{co
   <div class="full rel"><label>Equipment Name (ketik untuk mencari)</label><input id="pEq" placeholder="Cari equipment..."></div>
   <div><label>Tanggal Kejadian</label><input type="date" id="pDate"></div><div><label>Waktu Kejadian</label><input type="time" id="pTime"></div>
   <div class="full"><label>Deskripsi Masalah</label><textarea id="pDesc"></textarea></div><div class="full" id="pImg"></div></div>
-  <p><button class="btn" type="submit">Kirim laporan</button></p></form></section>
+  <p><button class="btn ghost" type="button" data-chk="p">Check My Report</button> <button class="btn" type="submit">Kirim laporan</button></p></form></section>
 <!-- ===== SUGGESTION FORM ===== -->
 <section id="sugg"><form class="card form" id="sForm" novalidate><h2>Saran Improvement</h2><p class="muted">Deadline 1 bulan kalender sejak submit.</p>
   <div class="grid"><div><label>Nama Pelapor</label><input id="sName"></div><div><label>Posisi Kerja</label><input id="sPos"></div>
   <div class="full rel"><label>Equipment Name (ketik untuk mencari)</label><input id="sEq" placeholder="Cari equipment..."></div>
   <div class="full"><label>Saran Improvement</label><textarea id="sText"></textarea></div>
   <div><label>Dampak Improvement</label><select id="sImp"><option value="">Pilih dampak</option><option>Quality</option><option>Cost</option><option>Delivery</option><option>Safety</option><option>Morale</option><option>Environment</option></select></div>
-  <div class="full" id="sImg"></div></div><p><button class="btn" type="submit">Kirim saran</button></p></form></section>
+  <div class="full" id="sImg"></div></div><p><button class="btn ghost" type="button" data-chk="s">Check My Report</button> <button class="btn" type="submit">Kirim saran</button></p></form></section>
 <!-- ===== STATUS MANAGEMENT ===== -->
 <section id="stat"><div class="card filters"><div style="grid-column:span 2"><label>Cari (nama equipment / ID, sebagian teks)</label><input id="q" placeholder="mis. BELT atau PR-KLN-2026"></div>
   <div><label>Kategori</label><select id="qc"><option value="all">All Reports</option><option value="PR">Problem Report</option><option value="IS">Improvement Suggestion</option></select></div></div>
   <div class="card" style="margin-top:14px"><div class="tw"><table><thead><tr><th>ID</th><th>Jenis</th><th>Equipment</th><th>Pelapor</th><th>Status</th><th>Deadline Status</th><th></th></tr></thead><tbody id="qt"></tbody></table></div></div>
   <div class="card" id="edit" style="margin-top:14px;display:none"></div></section>
 </main>
+<div class="ov" id="chk"><div class="card" id="cb"></div></div>
 <div class="ov" id="modal"><div class="card" id="mb"></div></div>
 <div class="ov" id="pop"><div class="card" id="pb"></div></div>
 <div id="toast"></div>
@@ -122,7 +127,7 @@ const cut=(s,n)=>esc(s.length>n?s.slice(0,n)+'…':s);
 const left=r=>r.work==='Done'?'—':r.days<0?`terlambat ${-r.days} hari`:`${r.days} hari`;
 let DB={equipment:[],problems:[],suggestions:[],statusHistory:[],approvalHistory:[]},CH={},IMG={},selId=null;
 function toast(m,ok=true){const d=document.createElement('div');d.textContent=m;if(!ok)d.className='err';$('#toast').append(d);setTimeout(()=>d.remove(),5000)}
-async function api(a,p){const r=p?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,...p})}):await fetch(API+'?_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data}
+async function api(a,p,q){const r=p?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,...p})}):await fetch(API+'?action='+(a||'init')+(q||'')+'&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data}
 
 /* tema & navigasi */
 function setTheme(t){document.documentElement.dataset.theme=t;$('#themeBtn').textContent=t==='dark'?'Light Mode':'Dark Mode';try{localStorage.setItem('theme',t)}catch(e){}if(DB.problems)render()}
@@ -136,17 +141,17 @@ tabs('#dtabs','s',k=>document.querySelectorAll('.sub').forEach(s=>s.classList.to
 function fbar(p,defs){$('#'+p).innerHTML=defs.map(d=>d==='from'?`<div><label>Tanggal mulai</label><input type="date" id="${p}-from"></div>`:d==='to'?`<div><label>Tanggal akhir</label><input type="date" id="${p}-to"></div>`:
  `<div><label>${d[0]}</label><select id="${p}-${d[1]}"><option value="">Semua</option>${d[2].map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('')+`<div><button class="btn ghost" data-r="${p}">Reset filter</button></div>`}
 fbar('ovf',['from','to']);
-fbar('pf',['from','to',['Status','st',WP],['Equipment','eq',[]],['Deadline Status','dl',DLS]]);
+fbar('pf',['from','to',['Status','st',WP],['Equipment','eq',[]],['Deadline Status','dl',DLS],['Recurrence','rc',['Potential Repeat','Confirmed Repeat','New Incident','Follow-up']]]);
 fbar('if',['from','to',['Equipment','eq',[]],['Work Status','wk',WI],['Approval','ap',AP],['Deadline Status','dl',DLS],['Dampak','im',['Quality','Cost','Delivery','Safety','Morale','Environment']]]);
 document.addEventListener('change',e=>{if(e.target.closest('.filters')&&e.target.id!=='qc')render()});
 document.addEventListener('click',e=>{const p=e.target.dataset.r;if(p){document.querySelectorAll('#'+p+' input,#'+p+' select').forEach(x=>x.value='');render()}});
 const inR=(d,p)=>(!v(p+'-from')||d>=v(p+'-from'))&&(!v(p+'-to')||d<=v(p+'-to'));
-const pRows=()=>DB.problems.filter(r=>inR(r.date,'pf')&&(!v('pf-st')||r.work===v('pf-st'))&&(!v('pf-eq')||r.eq===v('pf-eq'))&&(!v('pf-dl')||r.dl===v('pf-dl')));
+const pRows=()=>DB.problems.filter(r=>inR(r.date,'pf')&&(!v('pf-st')||r.work===v('pf-st'))&&(!v('pf-eq')||r.eq===v('pf-eq'))&&(!v('pf-dl')||r.dl===v('pf-dl'))&&recOk(r));
 const iRows=()=>DB.suggestions.filter(r=>inR(r.date,'if')&&(!v('if-eq')||r.eq===v('if-eq'))&&(!v('if-wk')||r.work===v('if-wk'))&&(!v('if-ap')||r.appr===v('if-ap'))&&(!v('if-dl')||r.dl===v('if-dl'))&&(!v('if-im')||r.impact===v('if-im')));
 const cnt=(a,k,vals)=>vals.map(x=>a.filter(r=>r[k]===x).length);
 
 /* data */
-async function load(silent){try{DB=await api();fillEq();render();if(!silent)toast('Data dimuat dari Google Sheets')}catch(e){toast('Gagal terhubung ke Google Sheets: '+e.message,false)}}
+async function load(silent,fresh){try{DB=await api('init',0,fresh?'&fresh=1':'');fillEq();render();if(!silent)toast('Data dimuat dari Google Sheets')}catch(e){toast('Gagal terhubung ke Google Sheets: '+e.message,false)}}
 function fillEq(){const names=[...new Set(DB.equipment.map(q=>q.name))].sort();['pf-eq','if-eq'].forEach(id=>{const c=v(id);$('#'+id).innerHTML='<option value="">Semua</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');$('#'+id).value=c})}
 
 /* grafik */
@@ -165,12 +170,12 @@ function render(){
  $('#ovc').innerHTML='<div class="card"><h3>Problem Report: Status</h3><div class="cb"><canvas id="o1"></canvas></div></div><div class="card"><h3>Improvement: Approval</h3><div class="cb"><canvas id="o2"></canvas></div></div><div class="card"><h3>Deadline (PR + IS)</h3><div class="cb"><canvas id="o3"></canvas></div></div>';
  chart('o1','doughnut',WP,cnt(OP,'work',WP),WP.map(x=>COL[x]),1);chart('o2','doughnut',AP,cnt(OI,'appr',AP),AP.map(x=>COL[x]),1);chart('o3','bar',DLS,DLS.map(x=>OP.concat(OI).filter(r=>r.dl===x).length),dk);
  /* problem */
- kp('#pk',[['Total Problem Report',P.length,'r'],['Total Improvement Suggestion',DB.suggestions.length,'y'],['Open',P.filter(r=>r.work==='Open').length,'r'],['On Progress',P.filter(r=>r.work==='On Progress').length,'y'],['Done',P.filter(r=>r.work==='Done').length,'g'],['Overdue',P.filter(r=>r.dl==='OVERDUE').length,'r']]);
+ kp('#pk',[['Total Problem Report',P.length,'r'],['Total Improvement Suggestion',DB.suggestions.length,'y'],['Open',P.filter(r=>r.work==='Open').length,'r'],['On Progress',P.filter(r=>r.work==='On Progress').length,'y'],['Done',P.filter(r=>r.work==='Done').length,'g'],['Overdue',P.filter(r=>r.dl==='OVERDUE').length,'r'],['Potential Repeat',P.filter(r=>r.prevId).length,'y'],['Confirmed Repeat',P.filter(r=>r.recType==='Repeat').length,'r'],['New Incident',P.filter(r=>r.recType==='New').length],['Follow-up',P.filter(r=>r.recType==='Follow-up').length,'y']]);
  const m={};P.forEach(r=>m[r.eq]=(m[r.eq]||0)+1);const rk=Object.entries(m).sort((a,b)=>b[1]-a[1]),cl=palette(rk.length);
  chart('c-eq','doughnut',rk.map(r=>r[0]),rk.map(r=>r[1]),cl);
  $('#lg').innerHTML=rk.length?rk.map((r,i)=>`<div><i style="background:${cl[i]}"></i><span>${esc(r[0])}</span><b>${r[1]}</b><small class="muted">(${(r[1]/P.length*100).toFixed(1)}%)</small></div>`).join(''):'<div class="empty">Belum ada data</div>';
  chart('c-pw','bar',WP,cnt(P,'work',WP),WP.map(x=>COL[x]));chart('c-pd','doughnut',DLS,cnt(P,'dl',DLS),dk,1);
- $('#pt').innerHTML=P.length?[...P].sort((a,b)=>b.ts.localeCompare(a.ts)).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.date)}<br><small class="muted">${esc(r.time)}</small></td><td>${esc(r.by)}</td><td>${esc(r.eq)}</td><td class="t">${cut(r.text,100)}</td><td>${badge(r.work)}</td><td>${esc(r.deadline)}</td><td>${left(r)}</td><td>${badge(r.dl)}</td><td><button class="btn ghost" data-d="${esc(r.id)}">View Detail</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">Belum ada laporan yang cocok</td></tr>';
+ $('#pt').innerHTML=P.length?[...P].sort((a,b)=>b.ts.localeCompare(a.ts)).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.date)}<br><small class="muted">${esc(r.time)}</small></td><td>${esc(r.by)}</td><td>${esc(r.eq)}</td><td class="t">${cut(r.text,100)}</td><td>${badge(r.work)}</td><td>${esc(r.deadline)}</td><td>${left(r)}</td><td>${badge(r.dl)}</td><td>${esc(r.recType)}</td><td>${esc(r.prevId)||'-'}</td><td>${esc(r.gap)||'-'}</td><td><button class="btn ghost" data-d="${esc(r.id)}">View Detail</button></td></tr>`).join(''):'<tr><td colspan="13" class="empty">Belum ada laporan yang cocok</td></tr>';
  /* improvement */
  kp('#ik',[['Total Improvement',I.length,'y'],['Not Yet',I.filter(r=>r.work==='Not Yet').length],['On Progress',I.filter(r=>r.work==='On Progress').length,'y'],['Done',I.filter(r=>r.work==='Done').length,'g'],['Display',I.filter(r=>r.appr==='Display').length,'y'],['Approved',I.filter(r=>r.appr==='Approved').length,'g'],['Reject',I.filter(r=>r.appr==='Reject').length,'r'],['Overdue',I.filter(r=>r.dl==='OVERDUE').length,'r']]);
  chart('c-ia','doughnut',AP,cnt(I,'appr',AP),AP.map(x=>COL[x]),1);chart('c-iw','bar',WI,cnt(I,'work',WI),WI.map(x=>COL[x]));chart('c-id','doughnut',DLS,cnt(I,'dl',DLS),dk,1);
@@ -188,9 +193,10 @@ function detail(r){const sh=DB.statusHistory.filter(h=>h.ref===r.id).sort((a,b)=
  ${r.type==='PR'?`<dt>Kejadian</dt><dd>${esc(r.date)} ${esc(r.time)}</dd>`:`<dt>Dampak</dt><dd>${esc(r.impact)}</dd>`}<dt>${r.type==='PR'?'Deskripsi':'Saran'}</dt><dd>${esc(r.text)}</dd>
  <dt>Submit</dt><dd>${esc(r.ts)}</dd><dt>Deadline</dt><dd>${esc(r.deadline)} · ${left(r)} ${badge(r.dl)}</dd><dt>Work Status</dt><dd>${badge(r.work)}</dd>
  ${r.type==='IS'?`<dt>Approval</dt><dd>${badge(r.appr)}</dd><dt>Keputusan</dt><dd>${esc(r.apprDesc)||'-'}</dd><dt>Waktu keputusan</dt><dd>${esc(r.apprTs)||'-'} ${esc(r.reviewer)}</dd>`:''}</dl>
- ${imgUrl(r.img)?`<a href="${esc(r.img)}" target="_blank" rel="noopener"><img src="${imgUrl(r.img)}" alt="Foto lampiran" style="max-width:100%;border-radius:6px"></a>`:'<p class="muted">Tidak ada foto lampiran.</p>'}
+ ${r.prevId?`<p><b>Riwayat laporan terdahulu:</b> ${esc(r.prevId)} (${esc(r.recType)}, kemiripan ${esc(r.sim)}%, selisih ${esc(r.gap)}) — ${esc((find(r.prevId)||{}).text||'')}<br><small class="muted">Konfirmasi: ${esc(r.recConf)} · diperiksa ${esc(r.recChecked)}</small></p>`:''}
+ ${r.fileId||r.img?`<div class="dimg" data-f="${esc(r.fileId||(String(r.img).match(/[-\w]{25,}/)||[''])[0])}">Memuat foto…</div>`:'<p class="muted">Tidak ada foto lampiran.</p>'}
  <h3 style="margin-top:12px">Riwayat status</h3>${tb(sh,H)}${r.type==='IS'?'<h3 style="margin-top:12px">Riwayat approval</h3>'+tb(ah,H):''}`}
-document.addEventListener('click',e=>{const id=e.target.dataset.d;if(!id)return;const r=find(id);if(!r)return;$('#mb').innerHTML=detail(r)+'<p><button class="btn ghost" id="mx">Tutup</button></p>';$('#modal').classList.add('on');$('#mx').onclick=()=>$('#modal').classList.remove('on')});
+document.addEventListener('click',e=>{const id=e.target.dataset.d;if(!id)return;const r=find(id);if(!r)return;$('#mb').innerHTML=detail(r)+'<p><button class="btn ghost" id="mx">Tutup</button></p>';$('#modal').classList.add('on');loadImg();$('#mx').onclick=()=>$('#modal').classList.remove('on')});
 $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
 
 /* searchable equipment */
@@ -220,14 +226,75 @@ function showPop(r){const t=r.type==='PR'?'Problem Report':'Improvement Suggesti
  <p style="display:flex;gap:8px"><button class="btn" id="pcp">Copy ID</button><button class="btn ghost" id="pcl">Close</button></p>`;$('#pop').classList.add('on');
  $('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(r.id)}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents($('#pid'));s.removeAllRanges();s.addRange(g);document.execCommand('copy')}toast('ID disalin')};
  $('#pcl').onclick=()=>$('#pop').classList.remove('on')}
-async function submit(e,p,action,fields){e.preventDefault();const eq=DB.equipment[$('#'+p+'Eq').dataset.i];
- if(!eq||fields.some(f=>!v(f[1]).trim())){toast('Lengkapi semua field dan pilih equipment dari daftar',false);return}
- const btn=e.submitter;btn.disabled=true;
- try{const body={equipment:eq.name,code:eq.code};fields.forEach(f=>body[f[0]]=v(f[1]));if(IMG[p])body.image={mime:'image/jpeg',data:await b64(IMG[p].blob)};
-  const r=await api(action,body);showPop(r);e.target.reset();$('#'+p+'Eq').dataset.i='';delete IMG[p];e.target.querySelector('[data-pv]').innerHTML='';if(p==='p')setNow();load(true)}
- catch(err){toast('Gagal menyimpan, data belum tersimpan: '+err.message,false)}btn.disabled=false}
-$('#pForm').onsubmit=e=>submit(e,'p','addProblem',[['reporter','pName'],['position','pPos'],['date','pDate'],['time','pTime'],['description','pDesc']]);
-$('#sForm').onsubmit=e=>submit(e,'s','addSuggestion',[['reporter','sName'],['position','sPos'],['suggestion','sText'],['impact','sImp']]);
+/* ===== SMART INPUT (pemeriksaan dasar, tanpa AI) ===== */
+const FIELDS={p:{type:'PR',action:'addProblem',text:'pDesc',f:[['reporter','pName'],['position','pPos'],['date','pDate'],['time','pTime'],['description','pDesc']]},
+ s:{type:'IS',action:'addSuggestion',text:'sText',f:[['reporter','sName'],['position','sPos'],['suggestion','sText'],['impact','sImp']]}};
+const ST={};
+const recOk=r=>{const f=v('pf-rc');return !f||(f==='Potential Repeat'?!!r.prevId:f==='Confirmed Repeat'?r.recType==='Repeat':f==='New Incident'?r.recType==='New':r.recType==='Follow-up')};
+const normalizeText=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const tokenizeDescription=s=>normalizeText(s).split(' ').filter(Boolean);
+function checkDescriptionQuality(type,t){const w=tokenizeDescription(t),n=normalizeText(t),m=[];
+ if(t.length<20||w.length<4)m.push('Deskripsi terlalu pendek.');
+ if(t.length>1000)m.push('Deskripsi terlalu panjang (>1000 karakter); ringkas ke inti kejadian.');
+ const f={};w.forEach(x=>{if(x.length>3)f[x]=(f[x]||0)+1});const rp=Object.keys(f).filter(k=>f[k]>=4);if(rp.length)m.push('Kata terlalu sering diulang: '+rp.join(', ')+'.');
+ if(/\b(\w+)(\s+\1\b)+/i.test(t))m.push('Ada kata yang tertulis berulang berurutan.');
+ if(/([!?.,])\1+/.test(t))m.push('Tanda baca berulang.');
+ if(!/[.!?]\s*$/.test(t.trim()))m.push('Kalimat belum diakhiri tanda baca.');
+ if(type==='PR'){const vg=['rusak','error','bermasalah','tidak normal','jelek','tidak bagus','panas'].filter(x=>n.includes(x));
+  if(vg.length&&w.length<10)m.push(`Kata "${vg.join('", "')}" masih umum. Tambahkan informasi mengenai bagian equipment yang bermasalah, kondisi yang diamati, atau dampak yang terjadi.`)}
+ else[[/saat ini|sekarang|selama ini|kondisi|masih|sering|karena|belum/,'kondisi saat ini'],[/usul|pasang|ganti|tambah|buat|gunakan|modifikasi|perlu|install|pindah|ubah|beli/,'usulan perbaikan'],[/agar|supaya|bertujuan|tujuan|guna|untuk/,'tujuan improvement'],[/kurang|tingkat|hemat|cegah|manfaat|dampak|lebih|aman|efisien|mudah/,'manfaat atau dampak']]
+  .forEach(x=>{if(!x[0].test(n))m.push(`Belum terlihat ${x[1]}. Lengkapi deskripsi dengan ${x[1]} (lokasi, tujuan, dan manfaat yang diharapkan).`)});
+ return m}
+function generateSuggestedDescription(t){let s=t.replace(/\s+/g,' ').trim().replace(/\s+([.,!?;:])/g,'$1').replace(/([!?.,])\1+/g,'$1').replace(/!/g,'.').replace(/([.,;:])(?=[^\s.,;:\d])/g,'$1 ');
+ s=s.replace(/\b(\w+)(\s+\1\b)+/gi,'$1').replace(/(^|[.?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+ return s&&!/[.?]$/.test(s)?s+'.':s}   // hanya kapitalisasi, spasi, tanda baca, dan pengulangan; tidak menambah fakta
+function payload(p,eq){const b={equipment:eq.name,code:eq.code};FIELDS[p].f.forEach(f=>b[f[0]]=v(f[1]));return b}
+async function runCheck(p,auto,btn){const c=FIELDS[p],eq=DB.equipment[$('#'+p+'Eq').dataset.i];
+ if(!eq||c.f.some(f=>!v(f[1]).trim())){toast('Lengkapi semua field dan pilih equipment dari daftar',false);return}
+ const old=btn.textContent;btn.disabled=true;btn.textContent='Memeriksa…';
+ try{const chk=await api('checkDuplicate',{type:c.type,...payload(p,eq)}),orig=v(c.text).trim(),q=checkDescriptionQuality(c.type,orig),sug=generateSuggestedDescription(orig);
+  ST[p]={chk,quality:q,sug,orig,dec:null,req:ST[p]&&ST[p].req};ST.cur=p;
+  if(auto&&!q.length&&chk.mode==='none'&&sug===orig)await doSubmit(p);else{drawChk(p);$('#chk').classList.add('on')}}
+ catch(err){toast('Pemeriksaan gagal: '+err.message,false)}
+ btn.disabled=false;btn.textContent=old}
+const cand=c=>`<div class="wn y"><b>${esc(c.id)}</b> · ${esc(c.eq)} · ${esc(c.date)} ${badge(c.status)}${c.active?' <b>AKTIF</b>':''} · kemiripan <b>${c.score}%</b><br>${esc(c.text)}<br><small class="muted">Dilaporkan ${esc(c.ts)} · selisih ${esc(c.gapText)}${c.doneAt?' · selesai '+esc(c.doneAt):''}${c.deadline?' · deadline '+esc(c.deadline):''}</small><br><button type="button" class="btn ghost" data-d="${esc(c.id)}">View Existing Report</button></div>`;
+function drawChk(p){const s=ST[p],c=s.chk,PR=FIELDS[p].type==='PR',d=s.dec;
+ let h='<h2>Hasil Check My Report</h2>'+(s.quality.length?'<div class="wn y"><b>Kualitas deskripsi</b><ul>'+s.quality.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="wn" style="border-color:#2e9e57">Deskripsi sudah cukup jelas.</div>');
+ if(s.sug!==s.orig)h+=`<div class="df"><div><b>ORIGINAL DESCRIPTION</b><br>${esc(s.orig)}</div><div><b>SUGGESTED DESCRIPTION</b><br>${esc(s.sug)}</div></div><p><button type="button" class="btn" data-k="use">Use Suggested Description</button> <button type="button" class="btn ghost" data-k="keep">Keep Original Description</button> <small class="muted">${s.used===true?'✓ memakai Suggested':s.used===false?'✓ memakai Original':'Deskripsi Anda tidak diubah tanpa persetujuan'}</small></p>`;
+ let ok=true;
+ if(c.mode!=='none'){const X={repeat:['POTENTIAL REPEATED REPORT DETECTED','INDIKASI PENGULANGAN LAPORAN. Apakah ini merupakan pengulangan laporan dari tim sebelumnya atau merupakan kejadian baru?'],active:['SIMILAR ACTIVE REPORT DETECTED','Equipment ini memiliki laporan serupa yang masih dalam proses penanganan. Apakah laporan ini merupakan tindak lanjut dari laporan sebelumnya atau kejadian baru?'],similar:['POTENTIAL DUPLICATE DETECTED','Ditemukan laporan serupa pada equipment yang sama. Periksa sebelum melanjutkan.']}[c.mode];
+  h+=`<h3 style="margin-top:12px;color:var(--red)">${X[0]}</h3>${c.exact?'<div class="wn"><b>PERINGATAN KUAT:</b> kemiripan ≥ 95%, laporan ini hampir identik dengan laporan sebelumnya. Lanjutkan hanya jika benar-benar kejadian baru.</div>':''}<p>${X[1]}</p>`+c.candidates.slice(0,3).map(cand).join('');
+  if(PR){const B=c.mode==='active'?[['Follow-up','Tindak Lanjut Laporan Sebelumnya'],['New','Kejadian Baru']]:c.mode==='repeat'?[['Repeat','REPEAT FROM PREVIOUS TEAM'],['New','NEW INCIDENT']]:[['Repeat','Tandai sebagai Pengulangan'],['New','Kejadian Baru']];
+   h+='<p>'+B.map(b=>`<button type="button" class="btn ${d&&d.type===b[0]?'':'ghost'}" data-dec="${b[0]}">${b[1]}</button>`).join(' ')+'</p>';
+   if(d)h+=`<div class="wn y">Pilihan Anda: <b>${esc(d.label)}</b> (referensi ${esc(c.ref.id)}).</div>`;
+   if(d&&d.type==='Follow-up')h+=`<p>Laporan baru tidak dibuat otomatis. <button type="button" class="btn ghost" data-k="open">Buka Laporan Sebelumnya</button> <button type="button" class="btn ${d.confirm?'':'ghost'}" data-k="fu">Tetap buat laporan tindak lanjut</button></p>`;
+   ok=!(c.mode==='active'||c.mode==='repeat'||c.exact)||(d&&(d.type!=='Follow-up'||d.confirm))}
+  else{h+=`<p><button type="button" class="btn ${s.ack?'':'ghost'}" data-k="ack">Continue with New Suggestion</button></p>`;ok=!!s.ack}}
+ h+=`<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="csub" data-k="go"${ok?'':' disabled'}>Lanjutkan Submit</button><button type="button" class="btn ghost" data-k="back">Cancel Submission</button></p>`;
+ $('#cb').innerHTML=h}
+$('#cb').onclick=e=>{const t=e.target,p=ST.cur,s=ST[p],k=t.dataset.k;if(!s)return;
+ if(t.dataset.dec)s.dec={type:t.dataset.dec,prevId:s.chk.ref.id,label:t.textContent.trim()};
+ else if(k==='ack')s.ack=true;
+ else if(k==='use'){$('#'+FIELDS[p].text).value=s.sug;s.used=true}
+ else if(k==='keep'){$('#'+FIELDS[p].text).value=s.orig;s.used=false}
+ else if(k==='fu')s.dec.confirm=true;
+ else if(k==='back'){$('#chk').classList.remove('on');return}
+ else if(k==='open'){const id=s.chk.ref.id;$('#chk').classList.remove('on');document.querySelector('#nav [data-t=stat]').click();$('#q').value=id;selId=id;renderSearch();return}
+ else if(k==='go'){doSubmit(p);return}
+ if(t.dataset.dec||k)drawChk(p)};
+async function doSubmit(p){const c=FIELDS[p],s=ST[p],eq=DB.equipment[$('#'+p+'Eq').dataset.i],cs=$('#csub'),bs=[...document.querySelectorAll('#'+p+'Form button')];
+ bs.forEach(b=>b.disabled=true);if(cs)cs.disabled=true;
+ try{const body=payload(p,eq);if(IMG[p]){if(cs)cs.textContent='Mengunggah foto ke Google Drive…';body.image={mime:'image/jpeg',data:await b64(IMG[p].blob)}}
+  body.checkedAt=s.chk.checkedAt;s.req=s.req||(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));body.reqId=s.req;
+  if(s.dec)body.decision={type:s.dec.type,prevId:s.dec.prevId,answer:s.dec.label};else if(s.ack&&s.chk.ref)body.decision={ack:true,prevId:s.chk.ref.id};
+  const r=await api(c.action,body);$('#chk').classList.remove('on');showPop(r);
+  const f=$('#'+p+'Form');f.reset();$('#'+p+'Eq').dataset.i='';delete IMG[p];f.querySelector('[data-pv]').innerHTML='';if(p==='p')setNow();ST[p]=null;load(true)}
+ catch(err){toast('Gagal menyimpan, data belum tersimpan: '+err.message,false);if(cs){cs.disabled=false;cs.textContent='Lanjutkan Submit'}}
+ bs.forEach(b=>b.disabled=false)}
+document.addEventListener('click',e=>{const p=e.target.dataset.chk;if(p)runCheck(p,false,e.target)});
+$('#pForm').onsubmit=e=>{e.preventDefault();runCheck('p',true,e.submitter)};
+$('#sForm').onsubmit=e=>{e.preventDefault();runCheck('s',true,e.submitter)};
+function loadImg(){document.querySelectorAll('.dimg').forEach(async d=>{try{const r=await api('image',0,'&id='+encodeURIComponent(d.dataset.f));d.innerHTML=`<img src="data:${r.mime};base64,${r.data}" alt="Foto lampiran" style="max-width:100%;border-radius:6px">`}catch(e){d.textContent='Foto tidak dapat dimuat: '+e.message}})}
 function setNow(){const n=new Date(),p=x=>String(x).padStart(2,'0');$('#pDate').value=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;$('#pTime').value=`${p(n.getHours())}:${p(n.getMinutes())}`}
 
 /* status management */
@@ -246,7 +313,7 @@ function editPanel(r){const el=$('#edit'),opts=(r.type==='PR'?WP:WI).map(s=>`<op
   ${r.type==='IS'?`<h3 style="margin-top:14px">Approval (Supervisor/Admin)</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div><label>Nama pengguna</label><input id="an"></div><div><label>Kode akses</label><input id="ak" type="password" autocomplete="off"></div>
   <div><label>Approval Status</label><select id="as">${AP.map(s=>`<option${s===r.appr?' selected':''}>${s}</option>`).join('')}</select></div><div style="grid-column:1/-1"><label>Approval Description (wajib)</label><textarea id="ad"></textarea></div></div><p><button class="btn" id="sa">Save Approval</button></p>`:''}`;
  ['en','ek','ed','an','ak','ad'].forEach((i,n)=>{if($('#'+i))$('#'+i).value=keep[n]});
- $('#cx').onclick=()=>{selId=null;el.style.display='none'};
+ loadImg();$('#cx').onclick=()=>{selId=null;el.style.display='none'};
  const act=(btn,action,body)=>$(btn).onclick=async ev=>{ev.target.disabled=true;try{await api(action,{type:r.type,id:r.id,...body()});toast('Perubahan tersimpan');['ed','ad'].forEach(i=>{if($('#'+i))$('#'+i).value=''});await load(true)}catch(err){toast('Gagal menyimpan: '+err.message,false)}ev.target.disabled=false};
  act('#sv','updateStatus',()=>({status:v('es'),description:v('ed'),name:v('en'),key:v('ek')}));
  if(r.type==='IS')act('#sa','updateApproval',()=>({status:v('as'),description:v('ad'),name:v('an'),key:v('ak')}))}
